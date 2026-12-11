@@ -14,6 +14,17 @@ attention than their structure supports, and quiet durable pools nobody found ye
 
 - **Public repository:** https://github.com/belangazizi-hub/solana-long-tail-health-index
 - **Live demo (GitHub Pages):** https://belangazizi-hub.github.io/solana-long-tail-health-index/
+- **Demo video (YouTube, unlisted):** https://youtu.be/rl6fyRyv74g
+
+## Screenshots
+
+![Live overview](assets/screenshots/01-live-overview.png)
+
+![Attention gap](assets/screenshots/02-attention-gap.png)
+
+![Explore and risk detail](assets/screenshots/03-explore-risk-detail.png)
+
+![Methodology: CoinGecko and Solana](assets/screenshots/04-methodology-coingecko-solana.png)
 
 ## Quick start (offline demo, no key needed)
 
