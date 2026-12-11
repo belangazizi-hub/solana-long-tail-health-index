@@ -1,0 +1,83 @@
+name: Refresh live board
+
+"on":
+  schedule:
+    # Every 6 hours (UTC), offset from the top of the hour.
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-live-board
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check for CoinGecko secret
+        id: secret
+        env:
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+        run: |
+          if [ -z "$COINGECKO_API_KEY" ]; then
+            echo "COINGECKO_API_KEY repo secret is not set; skipping refresh."
+            echo "The checked-in board snapshot remains unchanged."
+            echo "has_key=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_key=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Fetch fresh live board from CoinGecko
+        if: steps.secret.outputs.has_key == 'true'
+        env:
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+        run: python3 src/build_board.py --live --pages 2
+
+      - name: Validate board before committing
+        if: steps.secret.outputs.has_key == 'true'
+        run: |
+          python3 - <<'PY'
+          import json
+          from datetime import datetime, timedelta, timezone
+          from pathlib import Path
+
+          board = json.loads(Path("data/board.json").read_text())
+          assert board.get("mode") == "live", "board mode is not live"
+          rows = board.get("rows") or []
+          assert len(rows) >= 20, f"too few rows: {len(rows)}"
+          generated_at = board.get("generated_at")
+          assert generated_at, "generated_at is missing"
+          generated = datetime.fromisoformat(generated_at)
+          if generated.tzinfo is None:
+              generated = generated.replace(tzinfo=timezone.utc)
+          age = datetime.now(timezone.utc) - generated
+          assert timedelta(minutes=-5) <= age <= timedelta(hours=2), (
+              f"generated_at is not fresh: {generated_at}"
+          )
+          print(f"board OK: {len(rows)} live rows, generated_at {generated_at}")
+          PY
+
+      - name: Commit refreshed board
+        if: steps.secret.outputs.has_key == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/board.json
+          if git diff --cached --quiet; then
+            echo "data/board.json unchanged; nothing to commit."
+            exit 0
+          fi
+          git commit -m "Refresh live board from CoinGecko"
+          git push origin HEAD:main
