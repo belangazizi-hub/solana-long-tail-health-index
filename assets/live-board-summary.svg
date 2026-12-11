@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
+<rect width="1200" height="675" fill="#07111f"/>
+<text x="70" y="105" font-family="system-ui,sans-serif" font-size="30" font-weight="700" fill="#7cc4ff" letter-spacing="4">SOLANA · COINGECKO DATA STORY</text>
+<text x="70" y="185" font-family="system-ui,sans-serif" font-size="64" font-weight="800" fill="#eef6ff">Trending is not the same</text>
+<text x="70" y="260" font-family="system-ui,sans-serif" font-size="64" font-weight="800" fill="#eef6ff">as durable.</text>
+<g font-family="system-ui,sans-serif">
+<rect x="70" y="330" width="240" height="150" rx="18" fill="#10233c" stroke="#24466e"/>
+<text x="95" y="405" font-size="52" font-weight="800" fill="#eef6ff">40</text>
+<text x="95" y="445" font-size="22" fill="#a9bdd3">live Solana pools</text>
+<rect x="340" y="330" width="240" height="150" rx="18" fill="#10233c" stroke="#24466e"/>
+<text x="365" y="405" font-size="52" font-weight="800" fill="#43e6a0">63.3</text>
+<text x="365" y="445" font-size="22" fill="#a9bdd3">median health / 100</text>
+<rect x="610" y="330" width="240" height="150" rx="18" fill="#10233c" stroke="#24466e"/>
+<text x="635" y="405" font-size="52" font-weight="800" fill="#ffd166">55.4</text>
+<text x="635" y="445" font-size="22" fill="#a9bdd3">top-10 trending health</text>
+<rect x="880" y="330" width="240" height="150" rx="18" fill="#10233c" stroke="#24466e"/>
+<text x="905" y="405" font-size="52" font-weight="800" fill="#ff7b7b">5.0%</text>
+<text x="905" y="445" font-size="22" fill="#a9bdd3">fragile pools</text>
+<text x="70" y="560" font-size="26" fill="#a9bdd3">14 durable · 24 watch · 2 fragile · median attention gap +3</text>
+<text x="70" y="615" font-size="22" fill="#a9bdd3">Snapshot 2026-12-11 10:10 UTC · On-chain data powered by CoinGecko API</text>
+</g>
+</svg>
