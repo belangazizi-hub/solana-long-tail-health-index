@@ -1,0 +1,115 @@
+1
+00:00:00,500 --> 00:00:03,561
+Trending is not the same as durable.
+
+2
+00:00:03,561 --> 00:00:07,935
+Every day, Solana's trending list pushes pools that look hot.
+
+3
+00:00:07,935 --> 00:00:11,433
+But how many are structurally built to last?
+
+4
+00:00:11,433 --> 00:00:14,495
+This is the Solana Long-Tail Health Index.
+
+5
+00:00:14,495 --> 00:00:18,868
+We analysed forty trending Solana pools using CoinGecko on-chain data.
+
+6
+00:00:18,868 --> 00:00:23,241
+Median health was sixty-three point three out of one hundred.
+
+7
+00:00:23,241 --> 00:00:29,801
+Fourteen pools were durable, twenty-four were on watch, and two, or five percent, were fragile.
+
+8
+00:00:29,801 --> 00:00:35,924
+Even the top ten trending pools had median health of only fifty-five point four.
+
+9
+00:00:35,924 --> 00:00:38,111
+Attention is not buying durability.
+
+10
+00:00:38,111 --> 00:00:49,044
+Each pool receives a transparent score from liquidity, liquidity depth, real twenty-four-hour volume, pool age, holder breadth and concentration, stability, and CoinGecko's G T Score.
+
+11
+00:00:49,044 --> 00:00:52,543
+Missing data lowers confidence instead of being invented.
+
+12
+00:00:52,543 --> 00:00:55,604
+The result is not a trading signal.
+
+13
+00:00:55,604 --> 00:01:00,852
+It is a structural health check that anyone can inspect and reproduce.
+
+14
+00:01:00,852 --> 00:01:04,351
+Risk flags explain the score in plain language.
+
+15
+00:01:04,351 --> 00:01:14,409
+In this live board, volume churn above three times liquidity appeared seventeen times, very young pools sixteen times, and holder concentration seven times.
+
+16
+00:01:14,409 --> 00:01:21,407
+A fragile card shows exactly which components are weak, instead of hiding behind one unexplained number.
+
+17
+00:01:21,407 --> 00:01:26,655
+The key insight is the attention gap: trending rank minus health rank.
+
+18
+00:01:26,655 --> 00:01:35,401
+B I T P E was trending number six, but only number thirty-six for health, a gap of minus thirty.
+
+19
+00:01:35,401 --> 00:01:40,649
+TROLL was the opposite: trending number thirty-four, but number four for health.
+
+20
+00:01:40,649 --> 00:01:41,961
+One is over-attended.
+
+21
+00:01:41,961 --> 00:01:45,460
+The other may be durable, yet still undiscovered.
+
+22
+00:01:45,460 --> 00:01:48,084
+The dashboard is built for exploration.
+
+23
+00:01:48,084 --> 00:01:55,956
+Filter by verdict or category, search by symbol, and sort by health, trending rank, attention gap, or liquidity.
+
+24
+00:01:55,956 --> 00:02:02,953
+Every card keeps the underlying CoinGecko fields visible, so a surprising score can be checked immediately.
+
+25
+00:02:02,953 --> 00:02:14,761
+Under the hood, CoinGecko trending pools and token information provide the Solana data, a deterministic Python model calculates the index, and a static dashboard publishes the result.
+
+26
+00:02:14,761 --> 00:02:21,321
+Try the live demo, inspect the public repository, and rebuild the board from the README.
+
+27
+00:02:21,321 --> 00:02:24,383
+No wallet, no trading, and no deposits.
+
+28
+00:02:24,383 --> 00:02:28,319
+Just a clearer way to read Solana's long tail.
+
+29
+00:02:28,319 --> 00:02:31,380
+Trending is not the same as durable.
