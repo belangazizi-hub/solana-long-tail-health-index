@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solana Long-Tail Health Index — attention vs durability</title>
+<meta name="description" content="Which trending Solana long-tail pools are structurally durable, and which are fragile? A transparent durability index powered by CoinGecko on-chain data.">
+<style>
+:root{--bg:#07111f;--card:#10233c;--line:#24466e;--text:#eef6ff;--muted:#a9bdd3;--green:#43e6a0;--amber:#ffd166;--red:#ff7b7b;--accent:#7cc4ff}
+*{box-sizing:border-box}body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;margin:0;background:var(--bg);color:var(--text)}
+main{max-width:1120px;margin:auto;padding:32px 20px 56px}
+.eyebrow{letter-spacing:.14em;font-size:12px;color:var(--accent);font-weight:700}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.08;margin:8px 0}
+.sub{color:var(--muted);max-width:760px;line-height:1.55}
+.banner{border:1px solid var(--amber);color:var(--amber);border-radius:12px;padding:10px 14px;margin:16px 0;font-weight:600}
+.banner.live{border-color:var(--green);color:var(--green)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:20px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.kpi b{font-size:30px;display:block}.kpi span{color:var(--muted);font-size:13px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+select,input{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.card h2{margin:4px 0;font-size:20px}.meta{color:var(--muted);font-size:13px}
+.score{font-size:46px;font-weight:800;line-height:1}
+.durable{color:var(--green)}.watch{color:var(--amber)}.fragile{color:var(--red)}
+.flags{color:var(--amber);font-size:13px;min-height:18px}
+.bar{height:7px;background:#0a1a2e;border-radius:99px;overflow:hidden;margin:3px 0 8px}
+.bar i{display:block;height:100%;background:var(--accent)}
+.comp{font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+td{padding:3px 0;color:var(--muted)}td:last-child{text-align:right;color:var(--text)}
+section.method{margin-top:36px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;line-height:1.6;color:var(--muted)}
+section.method h2{color:var(--text)}a{color:var(--accent)}
+footer{margin-top:28px;color:var(--muted);font-size:13px;line-height:1.6}
+</style>
+</head>
+<body>
+<main>
+<p class="eyebrow">SOLANA · COINGECKO DATA STORY</p>
+<h1>Trending is not the same as durable.</h1>
+<p class="sub">The Solana Long-Tail Health Index ranks trending Solana DEX pools by structural
+durability — liquidity depth, real volume, pool age, holder breadth, concentration,
+token authority signals and CoinGecko GT Score — then contrasts health rank with trending
+(attention) rank. Research aid only, not investment advice.</p>
+<div id="banner" class="banner">Loading data…</div>
+<div class="kpis" id="kpis"></div>
+<div class="controls">
+<label>Verdict <select id="verdict"><option value="">All</option><option>durable</option><option>watch</option><option>fragile</option></select></label>
+<label>Category <select id="category"><option value="">All</option></select></label>
+<label>Sort <select id="sort"><option value="health">Health score</option><option value="trending">Trending rank</option><option value="gap">Attention gap</option><option value="liquidity">Liquidity</option></select></label>
+<input id="search" type="search" placeholder="Search symbol or name" aria-label="Search">
+</div>
+<section class="grid" id="grid"></section>
+
+<section class="method" id="methodology">
+<h2>Methodology — fully transparent</h2>
+<p>Score 0–100 = liquidity 22% · liquidity/market-cap depth 16% · 24h volume 14% ·
+pool age 13% · holder breadth 11% · holder concentration 10% · GT Score 8% ·
+24h stability 6%. Liquidity, volume and holders are log-scaled so one whale pool
+cannot flatten the board. Missing inputs are excluded, weights renormalised, and
+each card shows data confidence. Verdicts: durable ≥70, watch 45–69, fragile &lt;45.</p>
+<p><strong>Attention gap</strong> = trending rank − health rank. A large negative gap means a pool
+is getting far more attention than its structure supports; a large positive gap is a
+quiet, durable pool the crowd has not found yet. Risk flags (thin liquidity, holder
+concentration, volume churn &gt;3× liquidity, mint/freeze authority still enabled,
+developer holding &gt;3%, extreme 24h move) explain every low score in plain language.</p>
+<p>Limitations: holder data is beta on CoinGecko; market cap can be null for new
+tokens (FDV is used instead); trending is a 24h snapshot, so re-run
+<code>python3 src/build_board.py --live</code> with your own CoinGecko key for a fresh board.</p>
+</section>
+
+<footer>
+<p>On-chain data powered by <a href="https://www.coingecko.com/en/api?utm_source=solana-long-tail-health&utm_medium=referral">CoinGecko API</a>
+(GeckoTerminal on-chain data). Demo mode uses clearly labelled synthetic rows and must
+never be submitted as results.</p>
+<p id="generated"></p>
+</footer>
+</main>
+<script>
+let rows=[];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=v=>v==null?'—':'$'+Number(v).toLocaleString(undefined,{maximumFractionDigits:0});
+const num=v=>v==null?'—':Number(v).toLocaleString();
+function kpi(value,label){return `<div class="kpi"><b>${esc(value)}</b><span>${esc(label)}</span></div>`}
+async function load(){
+  const d=await (await fetch('data/board.json')).json();
+  rows=d.rows||[];
+  const banner=document.getElementById('banner');
+  banner.textContent=(d.mode==='live'?'LIVE · ':'DEMO · ')+d.source;
+  banner.classList.toggle('live',d.mode==='live');
+  const s=d.summary||{};
+  document.getElementById('kpis').innerHTML=[
+    kpi(s.count??rows.length,'pools analysed'),
+    kpi(s.median_health??'—','median health score'),
+    kpi((s.fragile_share_pct??'—')+'%','of trending pools are fragile'),
+    kpi(s.top10_attention_median_health??'—','median health of top-10 trending'),
+  ].join('');
+  const cats=[...new Set(rows.map(x=>x.category).filter(Boolean))].sort();
+  cats.forEach(c=>category.add(new Option(c,c)));
+  document.getElementById('generated').textContent=d.generated_at?('Board generated '+d.generated_at):'Demo board — no live timestamp.';
+  render();
+}
+function render(){
+  const v=verdict.value,c=category.value,q=search.value.toLowerCase(),sortBy=sort.value;
+  let out=rows.filter(x=>(!v||x.verdict===v)&&(!c||x.category===c)&&
+    (!q||((x.symbol||'')+' '+(x.name||'')).toLowerCase().includes(q)));
+  const key={health:x=>-x.health_score,trending:x=>x.trending_rank??999,
+             gap:x=>x.attention_gap??999,liquidity:x=>-(x.liquidity_usd||0)}[sortBy];
+  out.sort((a,b)=>key(a)-key(b));
+  grid.innerHTML=out.map(x=>`<article class="card">
+    <div class="meta">#${esc(x.health_rank)} health · #${esc(x.trending_rank??'—')} trending · ${esc(x.category||'')} · ${esc(x.dex||'')}</div>
+    <h2>${esc(x.symbol)} — ${esc(x.name)}</h2>
+    <div class="score ${esc(x.verdict)}">${esc(x.health_score)}</div>
+    <strong class="${esc(x.verdict)}">${esc(x.verdict)}</strong>
+    <span class="meta">· attention gap ${esc(x.attention_gap??'—')} · confidence ${esc(Math.round((x.data_confidence||0)*100))}%</span>
+    <p class="flags">${esc((x.risk_flags||[]).join(' · ')||'No major structural flag')}</p>
+    <table>
+      <tr><td>Liquidity</td><td>${money(x.liquidity_usd)}</td></tr>
+      <tr><td>Volume 24h</td><td>${money(x.volume_24h_usd)} (${esc(x.volume_liquidity_ratio??'—')}x liquidity)</td></tr>
+      <tr><td>Market cap / FDV</td><td>${money(x.market_cap_usd??x.fdv_usd)}</td></tr>
+      <tr><td>Pool age</td><td>${esc(x.age_days??'—')} days</td></tr>
+      <tr><td>Holders</td><td>${num(x.holders)} · top 10 ${esc(x.top10_share_pct??'—')}%</td></tr>
+      <tr><td>GT Score</td><td>${esc(x.gt_score??'—')}</td></tr>
+      <tr><td>Mint / freeze authority</td><td>${esc(x.mint_authority??'—')} / ${esc(x.freeze_authority??'—')}</td></tr>
+    </table>
+    ${Object.entries(x.components||{}).map(([k,val])=>`<div class="comp">${esc(k)} ${esc(val)}</div><div class="bar"><i style="width:${Math.max(0,Math.min(100,val))}%"></i></div>`).join('')}
+  </article>`).join('')||'<p>No pools match these filters.</p>';
+}
+['verdict','category','sort','search'].forEach(id=>document.getElementById(id).addEventListener('input',render));
+load().catch(e=>{document.getElementById('banner').textContent='Could not load data/board.json — run python3 src/build_board.py --demo first.'});
+</script>
+</body>
+</html>
