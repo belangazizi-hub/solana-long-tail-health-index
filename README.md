@@ -57,6 +57,13 @@ The key is read only from the environment, sent only as the
 `x-cg-pro-api-key` header to CoinGecko, and never written to disk, logs, or
 `data/board.json`. `.env` is git-ignored. Never commit a real key.
 
+A GitHub Actions workflow (`.github/workflows/refresh-board.yml`) refreshes
+`data/board.json` every 6 hours and can also be run manually from the Actions
+tab. It only runs the fetch when the `COINGECKO_API_KEY` repository secret is
+set (Settings → Secrets and variables → Actions); without that secret the
+workflow skips gracefully and the checked-in snapshot above remains. The key
+lives only in the repository secret and is never committed.
+
 ## How CoinGecko API is used
 
 CoinGecko on-chain data (GeckoTerminal) is the core of the product:
